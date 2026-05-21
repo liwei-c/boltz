@@ -291,6 +291,18 @@ class AtomDiffusion(Module):
 
         sigmas = F.pad(sigmas, (0, 1), value=0.0)  # last step is sigma value of 0.
         return sigmas
+    
+    def gamma_from_sigma(
+        self,
+        sigmas,
+        gamma_max,
+        sigma_center,
+        sharpness=5.0
+    ):
+        return gamma_max * torch.sigmoid(
+            sharpness * (sigmas - sigma_center)
+        )
+
 
     def sample(
         self,
@@ -333,7 +345,9 @@ class AtomDiffusion(Module):
 
         # get the schedule, which is returned as (sigma, gamma) tuple, and pair up with the next sigma and gamma
         sigmas = self.sample_schedule(num_sampling_steps)
-        gammas = torch.where(sigmas > self.gamma_min, self.gamma_0, 0.0)
+        # gammas = torch.where(sigmas > self.gamma_min, self.gamma_0, 0.0)
+        gammas = self.gamma_from_sigma(sigmas=sigmas,gamma_max=self.gamma_0,sigma_center=self.gamma_min,sharpness=5.0)
+
         sigmas_and_gammas = list(zip(sigmas[:-1], sigmas[1:], gammas[1:]))
         if self.training and self.step_scale_random is not None:
             step_scale = np.random.choice(self.step_scale_random)

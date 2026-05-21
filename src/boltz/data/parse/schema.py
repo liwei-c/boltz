@@ -1238,7 +1238,8 @@ def parse_boltz_schema(  # noqa: C901, PLR0915, PLR0912
 
             if affinity:
                 seq = standardize(seq)
-
+                print(f"affinity seq: {seq}")   
+            print(f"non affinity seq: {seq}") 
             mol = AllChem.MolFromSmiles(seq)
             mol = AllChem.AddHs(mol)
 
